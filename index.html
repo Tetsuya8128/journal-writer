@@ -89,6 +89,25 @@
     input:focus, textarea:focus { border-color: var(--accent); }
     textarea { min-height: 180px; resize: vertical; line-height: 1.65; }
 
+    .counter-wrap {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .counter-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .counter-meta.done { color: var(--ok); }
+    .counter-bar {
+      width: 100%; height: 4px; border-radius: 999px;
+      background: var(--surface-2); overflow: hidden;
+    }
+    .counter-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: var(--accent); transition: width 0.12s ease, background-color 0.2s ease;
+    }
+    .counter-fill.done { background: var(--ok); }
+
     .primary-btn {
       width: 100%; background: var(--accent); color: #111317;
       border: none; border-radius: 12px; padding: 14px;
@@ -168,6 +187,16 @@
         <textarea id="contentInput" placeholder="いま感じたこと、気づき、感想をそのまま書いてください..."></textarea>
       </label>
 
+      <div class="counter-wrap">
+        <div class="counter-meta" id="counterMeta">
+          <span id="counterHint">あと 100 文字</span>
+          <span id="counterText">0 / 100 文字</span>
+        </div>
+        <div class="counter-bar">
+          <div class="counter-fill" id="counterFill"></div>
+        </div>
+      </div>
+
       <button class="primary-btn" id="saveBtn">Googleドキュメントに保存</button>
       <div class="status" id="statusBox"></div>
     </div>
@@ -193,6 +222,7 @@
   <script>
     const STORAGE_URL = 'jw_api_url';
     const STORAGE_TOKEN = 'jw_api_token';
+    const TARGET_CHARS = 100;
 
     let currentType = 'daily';
 
@@ -204,6 +234,10 @@
     const enTitleInput = document.getElementById('enTitleInput');
     const jpTitleInput = document.getElementById('jpTitleInput');
     const contentInput = document.getElementById('contentInput');
+    const counterMeta = document.getElementById('counterMeta');
+    const counterHint = document.getElementById('counterHint');
+    const counterText = document.getElementById('counterText');
+    const counterFill = document.getElementById('counterFill');
     const saveBtn = document.getElementById('saveBtn');
     const statusBox = document.getElementById('statusBox');
 
@@ -214,6 +248,24 @@
     const apiUrlInput = document.getElementById('apiUrlInput');
     const tokenInput = document.getElementById('tokenInput');
     const modalStatus = document.getElementById('modalStatus');
+
+    function updateCounter() {
+      const len = contentInput.value.replace(/\r?\n/g, '').length;
+      const pct = Math.min(100, Math.round((len / TARGET_CHARS) * 100));
+      counterText.textContent = `${len} / ${TARGET_CHARS} 文字`;
+      counterFill.style.width = `${pct}%`;
+      if (len >= TARGET_CHARS) {
+        counterMeta.classList.add('done');
+        counterFill.classList.add('done');
+        counterHint.textContent = '100文字達成！';
+      } else {
+        counterMeta.classList.remove('done');
+        counterFill.classList.remove('done');
+        counterHint.textContent = `あと ${TARGET_CHARS - len} 文字`;
+      }
+    }
+
+    contentInput.addEventListener('input', updateCounter);
 
     function setNow() {
       const now = new Date();
@@ -321,6 +373,7 @@
           const linkHtml = data.url ? ` — <a href="${data.url}" target="_blank">ドキュメントを開く</a>` : '';
           showStatus(statusBox, true, `${data.message}${linkHtml}`);
           contentInput.value = '';
+          updateCounter();
           if (currentType !== 'daily') {
             enTitleInput.value = '';
             jpTitleInput.value = '';
@@ -339,6 +392,7 @@
     });
 
     setNow();
+    updateCounter();
     if (!localStorage.getItem(STORAGE_URL)) {
       apiUrlInput.value = '';
       tokenInput.value = 'journal2026';
