@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Journal" />
+  <meta name="theme-color" content="#0e0f12" />
+  <title>Journal Writer</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACIUlEQVR42u3by23CUBBAURhlDRI7CI2kFlpIB7CEDmghtaSRfNrIgiUxGGSLGd45ayd6M1wZGcnT2Xwxgf+EFSAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHIgDxIE4EAfiQByIA3EgDsSBOEAcXPeS5yhf3z8+j5P168qdQxmptxF2oY+8cSgj7WZCGfrwtII4EAfioOE4kvzak9Zj9xONz6+M7F8r+si5k7ALZXSZzuYLHwaeVhAH4kAciANxIA7EgTgQB4gDcSAOxIE4EAcFJHrLfnc4PuuW99t3dw5lPNV0YXdmzBtHC2UUnTTsy7yeVhAH4kAcNBxH0V+HGpk37Mukqb9WWuij4oxhd6br4i17PK0gDsSBOBAH4kAciANxIA4QB+JAHIgDcSAOikj0lv3vx1vmTS03n4PMdff/affOkbyMu094/lf5J80VR5V93XrOruurzBvKGOm0l68sMXUoY4wzD3WNrxXEgTgQB+IYWaFfhG4681DXtH7nqNVH/9NevrLE1FFr47XO2XV9lXmj6N6rnPD8rwrdKb1lj6cVxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHIgDxIE4EAfiQByIA3EgDsSBOEAc9PAHFHRuJ2Yq4NsAAAAASUVORK5CYII=" />
+  <style>
+    :root {
+      --bg: #0e0f12;
+      --surface: #17191e;
+      --surface-2: #1f2229;
+      --border: #2a2e38;
+      --text: #f2f4f8;
+      --muted: #8a94a6;
+      --accent: #f5b44b;
+      --accent-dim: rgba(245, 180, 75, 0.14);
+      --ok: #34d399;
+      --err: #f87171;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      min-height: 100dvh;
+    }
+    .app {
+      max-width: 560px; margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 12px rgba(245, 180, 75, 0.55);
+    }
+    h1 {
+      font-size: 18px; font-weight: 700; letter-spacing: 0.02em; margin: 0;
+    }
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 10px; padding: 7px 12px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .icon-btn:active { opacity: 0.75; }
+
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 999px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab.active {
+      background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label {
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    input, textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 11px 12px;
+      font-size: 15px; font-family: inherit; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 180px; resize: vertical; line-height: 1.65; }
+
+    .primary-btn {
+      width: 100%; background: var(--accent); color: #111317;
+      border: none; border-radius: 12px; padding: 14px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .primary-btn:active:not(:disabled) { opacity: 0.85; }
+
+    .status {
+      font-size: 13px; padding: 11px 13px; border-radius: 10px;
+      display: none; line-height: 1.5;
+    }
+    .status.ok { display: block; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); color: var(--ok); }
+    .status.err { display: block; background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); color: var(--err); }
+    .status a { color: inherit; font-weight: 700; text-decoration: underline; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal h2 { margin: 0; font-size: 16px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .secondary-btn {
+      flex: 1; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 12px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>Journal Writer</h1>
+      </div>
+      <button class="icon-btn" id="openSettingsBtn">接続設定</button>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-type="daily">Daily</button>
+      <button class="tab" data-type="book">Book</button>
+      <button class="tab" data-type="audiobook">Audiobook</button>
+      <button class="tab" data-type="movie">Movie</button>
+      <button class="tab" data-type="tv">TV Show</button>
+      <button class="tab" data-type="football">Football</button>
+    </div>
+
+    <div class="card">
+      <div class="row" id="dailyFields">
+        <label>日付
+          <input type="date" id="dateInput" />
+        </label>
+        <label>時刻
+          <input type="time" id="timeInput" />
+        </label>
+      </div>
+
+      <div class="hidden" id="workFields" style="display:flex;flex-direction:column;gap:10px;">
+        <label>英語タイトル（ドキュメント名・見出し2）
+          <input type="text" id="enTitleInput" placeholder="例: After School / Liverpool vs Arsenal" />
+        </label>
+        <label>日本語タイトル・サブタイトル
+          <input type="text" id="jpTitleInput" placeholder="例: 放課後（東野圭吾）" />
+        </label>
+      </div>
+
+      <label>本文・感想メモ
+        <textarea id="contentInput" placeholder="いま感じたこと、気づき、感想をそのまま書いてください..."></textarea>
+      </label>
+
+      <button class="primary-btn" id="saveBtn">Googleドキュメントに保存</button>
+      <div class="status" id="statusBox"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>Apps Script 接続設定</h2>
+      <label>ウェブアプリ URL（.../exec）
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </label>
+      <label>合言葉（API_TOKEN）
+        <input type="password" id="tokenInput" placeholder="初期値: journal2026" />
+      </label>
+      <div class="status" id="modalStatus"></div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="closeSettingsBtn">閉じる</button>
+        <button class="primary-btn" style="flex:1;padding:12px;" id="testSaveBtn">接続して保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_URL = 'jw_api_url';
+    const STORAGE_TOKEN = 'jw_api_token';
+
+    let currentType = 'daily';
+
+    const tabs = document.querySelectorAll('.tab');
+    const dailyFields = document.getElementById('dailyFields');
+    const workFields = document.getElementById('workFields');
+    const dateInput = document.getElementById('dateInput');
+    const timeInput = document.getElementById('timeInput');
+    const enTitleInput = document.getElementById('enTitleInput');
+    const jpTitleInput = document.getElementById('jpTitleInput');
+    const contentInput = document.getElementById('contentInput');
+    const saveBtn = document.getElementById('saveBtn');
+    const statusBox = document.getElementById('statusBox');
+
+    const settingsModal = document.getElementById('settingsModal');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const testSaveBtn = document.getElementById('testSaveBtn');
+    const apiUrlInput = document.getElementById('apiUrlInput');
+    const tokenInput = document.getElementById('tokenInput');
+    const modalStatus = document.getElementById('modalStatus');
+
+    function setNow() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      dateInput.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      timeInput.value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function showStatus(el, ok, html) {
+      el.className = 'status ' + (ok ? 'ok' : 'err');
+      el.innerHTML = html;
+    }
+
+    function clearStatus(el) {
+      el.className = 'status';
+      el.innerHTML = '';
+    }
+
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentType = btn.dataset.type;
+        clearStatus(statusBox);
+        if (currentType === 'daily') {
+          dailyFields.classList.remove('hidden');
+          workFields.classList.add('hidden');
+        } else {
+          dailyFields.classList.add('hidden');
+          workFields.classList.remove('hidden');
+        }
+      });
+    });
+
+    openSettingsBtn.addEventListener('click', () => {
+      apiUrlInput.value = localStorage.getItem(STORAGE_URL) || '';
+      tokenInput.value = localStorage.getItem(STORAGE_TOKEN) || 'journal2026';
+      clearStatus(modalStatus);
+      settingsModal.classList.add('open');
+    });
+
+    closeSettingsBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+    });
+
+    async function callApi(url, payload) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    testSaveBtn.addEventListener('click', async () => {
+      const url = apiUrlInput.value.trim();
+      const token = tokenInput.value.trim();
+      if (!url || !token) {
+        showStatus(modalStatus, false, 'URLと合言葉を入力してください');
+        return;
+      }
+      testSaveBtn.disabled = true;
+      testSaveBtn.textContent = '確認中...';
+      try {
+        const data = await callApi(url, { action: 'ping', token });
+        if (data.ok) {
+          localStorage.setItem(STORAGE_URL, url);
+          localStorage.setItem(STORAGE_TOKEN, token);
+          showStatus(modalStatus, true, '接続できました！設定を保存しました。');
+          setTimeout(() => settingsModal.classList.remove('open'), 700);
+        } else {
+          showStatus(modalStatus, false, data.error || '接続に失敗しました');
+        }
+      } catch (e) {
+        showStatus(modalStatus, false, '通信エラー: URLやデプロイ権限（「全員」）を確認してください');
+      } finally {
+        testSaveBtn.disabled = false;
+        testSaveBtn.textContent = '接続して保存';
+      }
+    });
+
+    saveBtn.addEventListener('click', async () => {
+      const url = localStorage.getItem(STORAGE_URL);
+      const token = localStorage.getItem(STORAGE_TOKEN);
+      if (!url || !token) {
+        openSettingsBtn.click();
+        return;
+      }
+      clearStatus(statusBox);
+      saveBtn.disabled = true;
+      saveBtn.textContent = '保存中...';
+      try {
+        const payload = {
+          action: 'save',
+          token,
+          type: currentType,
+          date: dateInput.value,
+          time: timeInput.value,
+          enTitle: enTitleInput.value,
+          jpTitle: jpTitleInput.value,
+          content: contentInput.value
+        };
+        const data = await callApi(url, payload);
+        if (data.ok) {
+          const linkHtml = data.url ? ` — <a href="${data.url}" target="_blank">ドキュメントを開く</a>` : '';
+          showStatus(statusBox, true, `${data.message}${linkHtml}`);
+          contentInput.value = '';
+          if (currentType !== 'daily') {
+            enTitleInput.value = '';
+            jpTitleInput.value = '';
+          } else {
+            setNow();
+          }
+        } else {
+          showStatus(statusBox, false, data.error || '保存に失敗しました');
+        }
+      } catch (e) {
+        showStatus(statusBox, false, '保存エラーが発生しました');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Googleドキュメントに保存';
+      }
+    });
+
+    setNow();
+    if (!localStorage.getItem(STORAGE_URL)) {
+      apiUrlInput.value = '';
+      tokenInput.value = 'journal2026';
+      settingsModal.classList.add('open');
+    }
+  </script>
+</body>
+</html>
