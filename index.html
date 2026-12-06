@@ -119,11 +119,20 @@
 
     .status {
       font-size: 13px; padding: 11px 13px; border-radius: 10px;
-      display: none; line-height: 1.5;
+      display: none; line-height: 1.55;
     }
     .status.ok { display: block; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); color: var(--ok); }
     .status.err { display: block; background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); color: var(--err); }
     .status a { color: inherit; font-weight: 700; text-decoration: underline; }
+    .changes-list {
+      margin: 8px 0 0; padding-left: 18px;
+      color: var(--text); font-size: 12px; line-height: 1.6;
+    }
+    .saved-preview {
+      margin-top: 8px; padding: 9px 10px; border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25); color: var(--muted);
+      font-size: 12px; white-space: pre-wrap; line-height: 1.55;
+    }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
@@ -249,6 +258,14 @@
     const tokenInput = document.getElementById('tokenInput');
     const modalStatus = document.getElementById('modalStatus');
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function updateCounter() {
       const len = contentInput.value.replace(/\r?\n/g, '').length;
       const pct = Math.min(100, Math.round((len / TARGET_CHARS) * 100));
@@ -334,10 +351,10 @@
         if (data.ok) {
           localStorage.setItem(STORAGE_URL, url);
           localStorage.setItem(STORAGE_TOKEN, token);
-          showStatus(modalStatus, true, '接続できました！設定を保存しました。');
-          setTimeout(() => settingsModal.classList.remove('open'), 700);
+          showStatus(modalStatus, true, escapeHtml(data.message || '接続できました！設定を保存しました。'));
+          setTimeout(() => settingsModal.classList.remove('open'), 900);
         } else {
-          showStatus(modalStatus, false, data.error || '接続に失敗しました');
+          showStatus(modalStatus, false, escapeHtml(data.error || '接続に失敗しました'));
         }
       } catch (e) {
         showStatus(modalStatus, false, '通信エラー: URLやデプロイ権限（「全員」）を確認してください');
@@ -370,8 +387,18 @@
         };
         const data = await callApi(url, payload);
         if (data.ok) {
-          const linkHtml = data.url ? ` — <a href="${data.url}" target="_blank">ドキュメントを開く</a>` : '';
-          showStatus(statusBox, true, `${data.message}${linkHtml}`);
+          const linkHtml = data.url ? ` — <a href="${escapeHtml(data.url)}" target="_blank">ドキュメントを開く</a>` : '';
+          let changesHtml = '';
+          if (Array.isArray(data.changes) && data.changes.length > 0) {
+            const items = data.changes.map(c => `<li>${escapeHtml(c)}</li>`).join('');
+            changesHtml = `<ul class="changes-list">${items}</ul>`;
+          }
+          let previewHtml = '';
+          if (data.savedContent) {
+            const head = data.subtitle ? `${data.subtitle}\n\n` : '';
+            previewHtml = `<div class="saved-preview">${escapeHtml(head + data.savedContent)}</div>`;
+          }
+          showStatus(statusBox, true, `${escapeHtml(data.message)}${linkHtml}${changesHtml}${previewHtml}`);
           contentInput.value = '';
           updateCounter();
           if (currentType !== 'daily') {
@@ -381,7 +408,7 @@
             setNow();
           }
         } else {
-          showStatus(statusBox, false, data.error || '保存に失敗しました');
+          showStatus(statusBox, false, escapeHtml(data.error || '保存に失敗しました'));
         }
       } catch (e) {
         showStatus(statusBox, false, '保存エラーが発生しました');
